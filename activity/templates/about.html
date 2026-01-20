@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}About - HAR System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card p-4 mb-4">
+            <h2 class="text-center mb-4">About Human Activity Recognition</h2>
+            <p class="lead">
+                Our Human Activity Recognition (HAR) system leverages cutting-edge computer vision and machine learning 
+                to detect and analyze human activities in real-time using just a webcam.
+            </p>
+            
+            <div class="mt-5">
+                <h3 class="mb-4">How It Works</h3>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5>1. Pose Estimation</h5>
+                                <p>Our system uses MoveNet, a fast and accurate model that detects 17 key body points in real-time.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5>2. Activity Classification</h5>
+                                <p>Advanced algorithms analyze the spatial relationships between body points to identify specific activities.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5>3. Real-time Feedback</h5>
+                                <p>Get instant visual feedback with on-screen skeleton visualization and activity classification.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5>4. Performance Metrics</h5>
+                                <p>Monitor system performance with real-time FPS and detection time metrics.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-5">
+                <h3 class="mb-4">Features</h3>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Real-time activity detection
+                    </li>
+                    <li class="list-group-item">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        No special hardware required (works with any webcam)
+                    </li>
+                    <li class="list-group-item">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        User-friendly interface
+                    </li>
+                    <li class="list-group-item">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Privacy-focused (all processing happens in your browser)
+                    </li>
+                    <li class="list-group-item">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Responsive design works on desktop and mobile
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="mt-5">
+                <h3 class="mb-4">Use Cases</h3>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5>Fitness Tracking</h5>
+                                <p>Monitor and analyze exercise form and repetitions.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5>Healthcare</h5>
+                                <p>Assist in physical therapy and rehabilitation exercises.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5>Security</h5>
+                                <p>Detect unusual or suspicious activities in real-time.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-5">
+                <h3 class="mb-4">Technology Stack</h3>
+                <div class="row g-4">
+                    <div class="col-6 col-md-3 text-center">
+                        <div class="p-3 border rounded">
+                            <img src="https://www.tensorflow.org/images/tf_logo_social.png" alt="TensorFlow.js" style="height: 40px;">
+                            <div class="mt-2">TensorFlow.js</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 text-center">
+                        <div class="p-3 border rounded">
+                            <img src="https://www.djangoproject.com/m/img/logos/django-logo-positive.png" alt="Django" style="height: 40px;">
+                            <div class="mt-2">Django</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 text-center">
+                        <div class="p-3 border rounded">
+                            <img src="https://getbootstrap.com/docs/5.3/assets/brand/bootstrap-logo-shadow.png" alt="Bootstrap" style="height: 40px;">
+                            <div class="mt-2">Bootstrap 5</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 text-center">
+                        <div class="p-3 border rounded">
+                            <img src="https://www.python.org/static/community_logos/python-logo.png" alt="Python" style="height: 40px;">
+                            <div class="mt-2">Python</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-5">
+                <h3 class="mb-4">Get Started</h3>
+                <div class="d-grid gap-2 d-md-flex">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'activity:predict' %}" class="btn btn-primary btn-lg me-md-2">Try It Now</a>
+                    {% else %}
+                        <a href="{% url 'activity:register' %}" class="btn btn-primary btn-lg me-md-2">Create Account</a>
+                        <a href="{% url 'activity:login' %}" class="btn btn-outline-primary btn-lg">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    .list-group-item {
+        border-left: none;
+        border-right: none;
+        padding: 1rem 0;
+    }
+    .list-group-item:first-child {
+        border-top: none;
+        padding-top: 0;
+    }
+    .list-group-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+</style>
+{% endblock %}

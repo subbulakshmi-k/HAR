@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Thank You for Your Feedback{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="card border-0 shadow">
+                <div class="card-body p-5">
+                    <div class="mb-4">
+                        <div class="text-success mb-3">
+                            <i class="fas fa-check-circle" style="font-size: 5rem;"></i>
+                        </div>
+                        <h1 class="display-5 fw-bold mb-3">Thank You!</h1>
+                        <p class="lead">Your feedback has been submitted successfully.</p>
+                        <p>We appreciate you taking the time to share your thoughts with us. Your feedback is valuable in helping us improve our services.</p>
+                        
+                        <div class="mt-5">
+                            <a href="{% url 'activity:home' %}" class="btn btn-primary btn-lg me-3">
+                                <i class="fas fa-home me-2"></i>Return to Home
+                            </a>
+                            <a href="{% url 'activity:feedback_form' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-comment-alt me-2"></i>Submit Another Feedback
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+    .btn {
+        padding: 0.6rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 500;
+    }
+    .btn-lg {
+        min-width: 200px;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% autoescape off %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Email - HAR System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0;
+            background-color: #f5f7fa;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #4361ee 0%, #3f37c9 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .content {
+            padding: 30px;
+            color: #4a4a4a;
+        }
+        .button-container {
+            margin: 30px 0;
+            text-align: center;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #4361ee 0%, #3f37c9 100%);
+            color: white !important;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 14px;
+            color: #888;
+            text-align: center;
+        }
+        .verification-link {
+            word-break: break-all;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 13px;
+            margin: 20px 0;
+            color: #4361ee;
+        }
+        .logo {
+            max-width: 120px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        p {
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+        @media only screen and (max-width: 600px) {
+            .content {
+                padding: 20px;
+            }
+            .button {
+                width: 100%;
+                box-sizing: border-box;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 20px;">
+    <div class="container">
+        <div class="header">
+            <h1>Welcome to HAR System</h1>
+            <p>Verify Your Email Address</p>
+        </div>
+    <div class="content">
+        <p>Hello {{ user.get_full_name|default:user.username }},</p>
+        <p>Thank you for registering an account with HAR System. Please verify your email address to activate your account and get started.</p>
+        
+        <div class="button-container">
+            <a href="{{ verification_url }}" class="button">
+                Verify Email Address
+            </a>
+        </div>
+        
+        <p>Or copy and paste this link into your browser:</p>
+        <div class="verification-link">
+            {{ verification_url }}
+        </div>
+        
+        <p>This link will expire in 3 days for security reasons.</p>
+        
+        <p>If you didn't request this email, please ignore it. Your account won't be activated until you verify your email address.</p>
+        
+        <div class="footer">
+            <p>This is an automated message. Please do not reply to this email.</p>
+            <p>If you need assistance, please contact our support team at support@harsystem.com</p>
+            <p>&copy; {% now "Y" %} HAR System. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
+{% endautoescape %}

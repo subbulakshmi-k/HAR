@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row align-items-center">
+        <div class="col-lg-6">
+            <h1 class="display-4 fw-bold mb-4">Welcome to <span class="text-primary">HAR System</span></h1>
+            <p class="lead mb-4">Experience the future of human activity recognition with our advanced AI-powered system. Track and analyze various human activities in real-time with high accuracy.</p>
+            
+            {% if user.is_authenticated %}
+                <div class="d-grid gap-3 d-sm-flex">
+                    <a href="{% url 'activity:predict' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-camera-video me-2"></i>Start Detection
+                    </a>
+                    <a href="{% url 'activity:activity' %}" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="bi bi-activity me-2"></i>View Activities
+                    </a>
+                </div>
+            {% else %}
+                <div class="d-grid gap-3 d-sm-flex">
+                    <a href="{% url 'activity:login' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </a>
+                    <a href="{% url 'activity:register' %}" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="bi bi-person-plus me-2"></i>Register
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-6 mt-5 mt-lg-0">
+            <img src="https://img.freepik.com/free-vector/human-activity-recognition-technology-abstract-concept-vector-illustration_107173-24081.jpg" 
+                 alt="Human Activity Recognition" class="img-fluid rounded-3 shadow">
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5 pt-5">
+        <div class="col-12 text-center mb-5">
+            <h2 class="fw-bold">Key Features</h2>
+            <p class="text-muted">Discover what makes our HAR system stand out</p>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-camera-video text-primary" style="font-size: 1.8rem;"></i>
+                    </div>
+                    <h4 class="h5">Real-time Detection</h4>
+                    <p class="text-muted">Get instant activity recognition with our advanced AI models.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-shield-check text-success" style="font-size: 1.8rem;"></i>
+                    </div>
+                    <h4 class="h5">Secure & Private</h4>
+                    <p class="text-muted">Your data is encrypted and processed securely on our servers.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-graph-up text-warning" style="font-size: 1.8rem;"></i>
+                    </div>
+                    <h4 class="h5">Detailed Analytics</h4>
+                    <p class="text-muted">Track and analyze your activity patterns over time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="bg-primary text-white py-5 mt-5">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-4">Ready to get started?</h2>
+        <p class="lead mb-4">Join thousands of users who are already using our HAR system.</p>
+        <a href="{% if user.is_authenticated %}{% url 'activity:predict' %}{% else %}{% url 'activity:register' %}{% endif %}" 
+           class="btn btn-light btn-lg px-5">
+            {% if user.is_authenticated %}Start Detecting{% else %}Sign Up Now{% endif %}
+        </a>
+    </div>
+</div>
+{% endblock %}

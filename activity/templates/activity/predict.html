@@ -1,0 +1,550 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load activity_extras %}
+
+{% block title %}Activity Prediction - HAR System{% endblock %}
+
+{% block extra_css %}
+<style>
+    #video-container {
+        position: relative;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto 20px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    #camera-feed {
+        width: 100%;
+        display: block;
+        background: #000;
+    }
+    
+    #camera-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    
+    .detection-box {
+        position: absolute;
+        border: 2px solid #0d6efd;
+        border-radius: 5px;
+        background: rgba(13, 110, 253, 0.1);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 14px;
+        padding: 5px;
+        box-sizing: border-box;
+    }
+    
+    .activity-badge {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 14px;
+    }
+    
+    .confidence-meter {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+        overflow: hidden;
+    }
+    
+    .confidence-level {
+        height: 100%;
+        width: 0%;
+        background: #0d6efd;
+        transition: width 0.3s ease;
+    }
+    
+    .activity-card {
+        transition: all 0.3s ease;
+        border: 1px solid #dee2e6;
+    }
+    
+    .activity-card.active {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .activity-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="bi bi-camera-video me-2"></i> Real-time Activity Detection</h3>
+                </div>
+                <div class="card-body">
+                    <div id="camera-container" class="mb-4">
+                        <video id="camera-feed" autoplay playsinline></video>
+                        <div id="camera-overlay"></div>
+                        <div class="activity-badge" id="activity-badge" style="display: none;">
+                            <span id="current-activity">No activity detected</span>
+                            <div class="confidence-meter mt-1">
+                                <div class="confidence-level" id="confidence-level"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mb-4">
+                        <button id="start-btn" class="btn btn-primary btn-lg me-2">
+                            <i class="bi bi-camera-video me-2"></i> Start Camera
+                        </button>
+                        <button id="stop-btn" class="btn btn-danger btn-lg" disabled>
+                            <i class="bi bi-stop-circle me-2"></i> Stop Detection
+                        </button>
+                        <button id="capture-btn" class="btn btn-success btn-lg ms-2" disabled>
+                            <i class="bi bi-camera me-2"></i> Capture Frame
+                        </button>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Make sure to allow camera access when prompted. The system will analyze your movements in real-time.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-light">
+                            <h4 class="mb-0"><i class="bi bi-activity me-2"></i>Detected Activities</h4>
+                        </div>
+                        <div class="card-body p-0">
+                            <ul id="activity-list" class="list-group list-group-flush">
+                                {% for activity in recent_activities %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <i class="bi {{ activity_icons|get_item:activity.activity_type }} me-2"></i>
+                                        {{ activity.activity_type|title }}
+                                    </span>
+                                    <span class="badge bg-primary rounded-pill">{{ activity.confidence|floatformat:2 }}</span>
+                                </li>
+                                {% empty %}
+                                <li class="list-group-item text-muted">No activities recorded yet. Start detection to see results.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-light">
+                            <h4 class="mb-0"><i class="bi bi-graph-up me-2"></i>Activity Statistics</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center py-4" id="activity-stats">
+                                <p class="text-muted">Start detection to see activity statistics</p>
+                                <div class="spinner-border text-primary" role="status" id="stats-loader" style="display: none;">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                            <div id="activity-chart" style="height: 200px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h4 class="mb-0"><i class="bi bi-collection me-2"></i>Activity Guide</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 col-md-4 col-lg-2 mb-3">
+                            <div class="activity-card p-3 rounded-3">
+                                <div class="activity-icon text-primary">
+                                    <i class="bi bi-person-walking"></i>
+                                </div>
+                                <h6>Walking</h6>
+                                <small class="text-muted">Normal walking motion</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2 mb-3">
+                            <div class="activity-card p-3 rounded-3">
+                                <div class="activity-icon text-success">
+                                    <i class="bi bi-arrow-up"></i>
+                                </div>
+                                <h6>Upstairs</h6>
+                                <small class="text-muted">Walking upstairs</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2 mb-3">
+                            <div class="activity-card p-3 rounded-3">
+                                <div class="activity-icon text-info">
+                                    <i class="bi bi-arrow-down"></i>
+                                </div>
+                                <h6>Downstairs</h6>
+                                <small class="text-muted">Walking downstairs</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2 mb-3">
+                            <div class="activity-card p-3 rounded-3">
+                                <div class="activity-icon text-warning">
+                                    <i class="bi bi-person-sitting"></i>
+                                </div>
+                                <h6>Sitting</h6>
+                                <small class="text-muted">Sitting position</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2 mb-3">
+                            <div class="activity-card p-3 rounded-3">
+                                <div class="activity-icon text-secondary">
+                                    <i class="bi bi-person-standing"></i>
+                                </div>
+                                <h6>Standing</h6>
+                                <small class="text-muted">Standing still</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2 mb-3">
+                            <div class="activity-card p-3 rounded-3">
+                                <div class="activity-icon text-danger">
+                                    <i class="bi bi-activity"></i>
+                                </div>
+                                <h6>Laying</h6>
+                                <small class="text-muted">Laying down</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Activity icons mapping
+const activityIcons = {
+    'WALKING': 'bi-person-walking',
+    'WALKING_UPSTAIRS': 'bi-arrow-up',
+    'WALKING_DOWNSTAIRS': 'bi-arrow-down',
+    'SITTING': 'bi-person-sitting',
+    'STANDING': 'bi-person-standing',
+    'LAYING': 'bi-activity'
+};
+
+// Activity colors for UI
+const activityColors = {
+    'WALKING': '#4361ee',
+    'WALKING_UPSTAIRS': '#3a0ca3',
+    'WALKING_DOWNSTAIRS': '#4cc9f0',
+    'SITTING': '#f72585',
+    'STANDING': '#7209b7',
+    'LAYING': '#4adc91'
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    // DOM Elements
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const captureBtn = document.getElementById('capture-btn');
+    const cameraFeed = document.getElementById('camera-feed');
+    const cameraOverlay = document.getElementById('camera-overlay');
+    const activityBadge = document.getElementById('activity-badge');
+    const currentActivity = document.getElementById('current-activity');
+    const confidenceLevel = document.getElementById('confidence-level');
+    const activityList = document.getElementById('activity-list');
+    const statsContainer = document.getElementById('activity-stats');
+    const statsLoader = document.getElementById('stats-loader');
+    
+    // Variables
+    let stream = null;
+    let isDetecting = false;
+    let activityChart = null;
+    let detectionInterval = null;
+    let activityStats = {
+        'WALKING': 0,
+        'WALKING_UPSTAIRS': 0,
+        'WALKING_DOWNSTAIRS': 0,
+        'SITTING': 0,
+        'STANDING': 0,
+        'LAYING': 0
+    };
+
+    // Event Listeners
+    startBtn.addEventListener('click', startCamera);
+    stopBtn.addEventListener('click', stopCamera);
+    captureBtn.addEventListener('click', captureFrame);
+
+    // Initialize activity chart
+    initializeChart();
+
+    // Functions
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
+                    facingMode: 'user' 
+                },
+                audio: false 
+            });
+            
+            cameraFeed.srcObject = stream;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            captureBtn.disabled = false;
+            activityBadge.style.display = 'block';
+            
+            // Start detection after a short delay to let the camera initialize
+            setTimeout(startDetection, 1000);
+            
+        } catch (err) {
+            console.error('Error accessing camera:', err);
+            alert('Could not access the camera. Please make sure you have granted camera permissions.');
+        }
+    }
+    
+    function stopCamera() {
+        if (stream) {
+            const tracks = stream.getTracks();
+            tracks.forEach(track => track.stop());
+            stream = null;
+        }
+        
+        isDetecting = false;
+        if (detectionInterval) {
+            clearInterval(detectionInterval);
+            detectionInterval = null;
+        }
+        
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        captureBtn.disabled = true;
+        activityBadge.style.display = 'none';
+        cameraOverlay.innerHTML = '';
+    }
+    
+    function startDetection() {
+        if (!stream) return;
+        
+        isDetecting = true;
+        
+        // Simulate detection every 2 seconds
+        detectionInterval = setInterval(detectActivity, 2000);
+    }
+    
+    function detectActivity() {
+        if (!isDetecting) return;
+        
+        // Simulate activity detection (replace with actual model prediction)
+        const activities = Object.keys(activityIcons);
+        const randomActivity = activities[Math.floor(Math.random() * activities.length)];
+        const confidence = (Math.random() * 0.5 + 0.5).toFixed(2); // 0.5 to 1.0
+        
+        // Update UI
+        updateActivityUI(randomActivity, confidence);
+        updateActivityStats(randomActivity);
+        updateChart();
+    }
+    
+    function updateActivityUI(activity, confidence) {
+        // Update activity badge
+        currentActivity.textContent = activity.replace(/_/g, ' ');
+        confidenceLevel.style.width = `${confidence * 100}%`;
+        confidenceLevel.style.background = activityColors[activity] || '#4361ee';
+        
+        // Add to activity list
+        addToActivityList(activity, confidence);
+    }
+    
+    function updateActivityStats(activity) {
+        if (activityStats.hasOwnProperty(activity)) {
+            activityStats[activity]++;
+        }
+    }
+    
+    function addToActivityList(activity, confidence) {
+        const listItem = document.createElement('li');
+        listItem.className = 'list-group-item d-flex justify-content-between align-items-center';
+        listItem.innerHTML = `
+            <span>
+                <i class="bi ${activityIcons[activity] || 'bi-activity'} me-2"></i>
+                ${activity.replace(/_/g, ' ')}
+            </span>
+            <span class="badge rounded-pill" style="background-color: ${activityColors[activity] || '#4361ee'}">
+                ${(confidence * 100).toFixed(0)}%
+            </span>
+        `;
+        
+        // Add to the top of the list
+        if (activityList.firstChild && activityList.firstChild.className !== 'list-group-item text-muted') {
+            activityList.insertBefore(listItem, activityList.firstChild);
+        } else {
+            activityList.innerHTML = '';
+            activityList.appendChild(listItem);
+        }
+        
+        // Limit the number of displayed activities
+        while (activityList.children.length > 5) {
+            activityList.removeChild(activityList.lastChild);
+        }
+    }
+    
+    function captureFrame() {
+        if (!stream) return;
+        
+        // Create a canvas to capture the frame
+        const canvas = document.createElement('canvas');
+        canvas.width = cameraFeed.videoWidth;
+        canvas.height = cameraFeed.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(cameraFeed, 0, 0, canvas.width, canvas.height);
+        
+        // Show a temporary overlay to indicate capture
+        const flash = document.createElement('div');
+        flash.style.position = 'absolute';
+        flash.style.top = '0';
+        flash.style.left = '0';
+        flash.style.width = '100%';
+        flash.style.height = '100%';
+        flash.style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
+        flash.style.transition = 'opacity 0.5s';
+        cameraOverlay.appendChild(flash);
+        
+        // Remove the flash after animation
+        setTimeout(() => {
+            flash.style.opacity = '0';
+            setTimeout(() => cameraOverlay.removeChild(flash), 500);
+        }, 100);
+        
+        // Here you would typically send the frame to your backend for processing
+        // For now, we'll just simulate a detection
+        setTimeout(() => {
+            const activities = Object.keys(activityIcons);
+            const randomActivity = activities[Math.floor(Math.random() * activities.length)];
+            const confidence = (Math.random() * 0.3 + 0.7).toFixed(2); // 0.7 to 1.0 for captures
+            
+            updateActivityUI(randomActivity, confidence);
+            updateActivityStats(randomActivity);
+            updateChart();
+        }, 500);
+    }
+    
+    function initializeChart() {
+        const ctx = document.createElement('canvas');
+        ctx.id = 'activityChart';
+        document.getElementById('activity-chart').appendChild(ctx);
+        
+        activityChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(activityStats).map(a => a.replace(/_/g, ' ')),
+                datasets: [{
+                    label: 'Activity Count',
+                    data: Object.values(activityStats),
+                    backgroundColor: Object.keys(activityStats).map(a => activityColors[a] || '#4361ee'),
+                    borderColor: Object.keys(activityStats).map(a => activityColors[a] || '#4361ee'),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+        
+        // Show initial message
+        statsContainer.innerHTML = '<p class="text-muted">Start detection to see activity statistics</p>';
+    }
+    
+    function updateChart() {
+        if (!activityChart) return;
+        
+        // Show loading
+        statsLoader.style.display = 'block';
+        statsContainer.innerHTML = '';
+        
+        // Simulate processing delay
+        setTimeout(() => {
+            // Update chart data
+            activityChart.data.datasets[0].data = Object.values(activityStats);
+            activityChart.update();
+            
+            // Hide loader and show stats
+            statsLoader.style.display = 'none';
+            
+            // Show most frequent activity
+            let maxCount = 0;
+            let mostFrequent = '';
+            for (const [activity, count] of Object.entries(activityStats)) {
+                if (count > maxCount) {
+                    maxCount = count;
+                    mostFrequent = activity;
+                }
+            }
+            
+            if (mostFrequent && maxCount > 0) {
+                statsContainer.innerHTML = `
+                    <h4 class="text-primary">Most Frequent Activity</h4>
+                    <div class="d-flex align-items-center justify-content-center my-3">
+                        <div class="display-4 me-3">
+                            <i class="bi ${activityIcons[mostFrequent] || 'bi-activity'}" style="color: ${activityColors[mostFrequent] || '#4361ee'}"></i>
+                        </div>
+                        <div class="text-start">
+                            <h3 class="mb-0">${mostFrequent.replace(/_/g, ' ')}</h3>
+                            <small class="text-muted">Detected ${maxCount} time${maxCount !== 1 ? 's' : ''}</small>
+                        </div>
+                    </div>
+                `;
+            } else {
+                statsContainer.innerHTML = '<p class="text-muted">No activity data available yet</p>';
+            }
+        }, 500);
+    }
+    
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+        if (stream) {
+            const tracks = stream.getTracks();
+            tracks.forEach(track => track.stop());
+        }
+    });
+});
+</script>
+{% endblock %}

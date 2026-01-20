@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold text-primary">About HAR System</h1>
+                <p class="lead">Revolutionizing Human Activity Recognition with Advanced AI</p>
+                <div class="border-top border-primary border-2 w-25 mx-auto my-4"></div>
+            </div>
+
+            <!-- Project Overview -->
+            <div class="card border-0 shadow-sm mb-5">
+                <div class="card-body p-5">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <h2 class="fw-bold mb-4">Our Mission</h2>
+                            <p class="lead">At HAR System, we're dedicated to developing cutting-edge technology that makes human activity recognition more accessible, accurate, and useful for everyone.</p>
+                            <p>Our system leverages state-of-the-art machine learning algorithms to accurately detect and classify various human activities in real-time, providing valuable insights for healthcare, fitness, security, and more.</p>
+                        </div>
+                        <div class="col-lg-6 mt-4 mt-lg-0">
+                            <img src="https://img.freepik.com/free-vector/ai-technology-microchip-cyber-circuit-background_1017-25336.jpg" 
+                                 alt="AI Technology" class="img-fluid rounded-3 shadow">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <h2 class="text-center fw-bold mb-4">Key Features</h2>
+            <div class="row g-4 mb-5">
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="bi bi-cpu text-primary" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <h4 class="h5">Advanced AI Models</h4>
+                            <p class="text-muted mb-0">Powered by deep learning algorithms trained on extensive datasets for maximum accuracy.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="bi bi-speedometer2 text-success" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <h4 class="h5">Real-time Processing</h4>
+                            <p class="text-muted mb-0">Process and analyze activities in real-time with minimal latency.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="bi bi-shield-lock text-warning" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <h4 class="h5">Secure & Private</h4>
+                            <p class="text-muted mb-0">Your data is encrypted and processed with the highest security standards.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works -->
+            <div class="card border-0 shadow-sm mb-5">
+                <div class="card-body p-5">
+                    <h2 class="text-center fw-bold mb-5">How It Works</h2>
+                    <div class="row g-4">
+                        <div class="col-md-4 text-center">
+                            <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <span class="display-5 fw-bold text-primary">1</span>
+                            </div>
+                            <h4>Capture</h4>
+                            <p class="text-muted">Use your device's camera to capture activities or upload pre-recorded videos.</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <span class="display-5 fw-bold text-primary">2</span>
+                            </div>
+                            <h4>Analyze</h4>
+                            <p class="text-muted">Our AI processes the input to detect and classify human activities.</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <span class="display-5 fw-bold text-primary">3</span>
+                            </div>
+                            <h4>Get Results</h4>
+                            <p class="text-muted">View detailed analysis and insights about the detected activities.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="text-center py-4">
+                <h3 class="mb-4">Ready to experience the power of HAR System?</h3>
+                <a href="{% if user.is_authenticated %}{% url 'activity:predict' %}{% else %}{% url 'activity:register' %}{% endif %}" 
+                   class="btn btn-primary btn-lg px-5">
+                    {% if user.is_authenticated %}Start Detection{% else %}Get Started Now{% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
